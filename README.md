@@ -15,7 +15,7 @@ index.html          The page (styles, skills list, app code and the Excel librar
 js/workmatik.js     Organisation block, pop-ups and the leave-page warning
 js/sources.js       The research spreadsheet, embedded
 css/workmatik.css   Shared brand styles
-favicon files, og-image-1200.png, site.webmanifest, .nojekyll
+favicon files, og-image-2027.png, site.webmanifest, .nojekyll
 ```
 
 ## Changing the skills or references
