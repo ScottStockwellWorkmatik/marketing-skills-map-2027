@@ -20,4 +20,4 @@ favicon files, og-image-2027-v2.png, site.webmanifest, .nojekyll
 
 ## Changing the skills or references
 
-The ten skills are in the `SKILLS` list near the end of `index.html`. If they change, replace the embedded spreadsheet in `js/sources.js` too.
+The ten skills are in the `SKILLS` list near the end of `index.html`. If they change, replace the embedded spreadsheet in `js/sources.js` too (December 2026: refreshed with the v2 research workbook).

@@ -298,7 +298,7 @@ td.bar{width:34%}
     <p class="hint" style="margin-top:10px">Nothing is stored. Download your results before you close the page.</p>
   </div>
   <div class="card"><h2>Skills sources</h2>
-    <p>The skill listing is based on an audit on 15 October 2026. The audit reviewed commentary and rankings from LinkedIn, the World Economic Forum, McKinsey, PwC, Gartner, Forrester and Accenture. The focus was on marketing skills needed in 2026 and onward. The skills were ranked where provided and then based on frequency of mention across sources. They were divided across leadership skills, practitioner skills and skills needed by both categories. Full details of the sources are provided in the spreadsheet.</p>
+    <p>The skill listing is based on an audit on 12 December 2026. The audit reviewed commentary and rankings from LinkedIn, the World Economic Forum, McKinsey, PwC, Gartner, Forrester, Accenture, Bain and Boston Consulting Group. The focus was on marketing skills needed in 2027 and onward. The skills were ranked where provided and then based on frequency of mention across sources. They were divided across leadership skills, practitioner skills and skills needed by both categories. Full details of the sources are provided in the spreadsheet.</p>
   </div>
   <div class="card"><h2>Your results file</h2>
     <p>The Excel file holds your skills map as a graphic with the results table below it, an editable data sheet and matrix, and the research and references used to choose the ten skills. If you&rsquo;d like to book some time with me to discuss your skills and what support you might need to align your coverage against your priorities, please <a href="https://workmatik.com/contact/" target="_blank" rel="noopener">get in touch</a>.</p>
@@ -368,16 +368,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 (function(){
 'use strict';
 var SKILLS=[
- {id:1,title:'Performance analysis, performance marketing and commercial measurement',tag:'Measurement'},
- {id:2,title:'AI literacy and agentic AI fluency',tag:'AI Literacy'},
+ {id:1,title:'AI literacy and agentic AI fluency',tag:'AI Literacy'},
+ {id:2,title:'Performance analysis, performance marketing and commercial measurement',tag:'Measurement'},
  {id:3,title:'Visual storytelling and creative thinking',tag:'Creativity'},
  {id:4,title:'Cross-functional collaboration, influence and business acumen',tag:'Collaboration'},
- {id:5,title:'Social media branding and community engagement',tag:'Community Engagement'},
- {id:6,title:'Go-to-market, client prospecting and buying-group strategy',tag:'Go-to-market'},
- {id:7,title:'Workflow redesign, operational efficiency and people-plus-agent team leadership',tag:'Efficiency'},
- {id:8,title:'Adaptability and continuous learning',tag:'Adaptability'},
+ {id:5,title:'Go-to-market, client prospecting and buying-group strategy',tag:'Go-to-market'},
+ {id:6,title:'Social media branding and community engagement',tag:'Community Engagement'},
+ {id:7,title:'Adaptability and continuous learning',tag:'Adaptability'},
+ {id:8,title:'Workflow redesign, operational efficiency and people-plus-agent team leadership',tag:'Efficiency'},
  {id:9,title:'Responsible AI judgement and governance',tag:'AI Governance'},
- {id:10,title:'Empathy, trust-building and human connection',tag:'Building Trust'}
+ {id:10,title:'AI-mediated discovery (inc. GEO/AEO)',tag:'AI Discovery'}
 ]; /* id doubles as the default rank */
 var BY={}; SKILLS.forEach(function(s){BY[s.id]=s;});
 var state={step:1,client:'',order:SKILLS.map(function(s){return s.id;}),cov:{}};
