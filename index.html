@@ -66,6 +66,10 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px}
 .how li{margin-bottom:6px;padding-left:4px}
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 .hint{font-size:15px;color:var(--muted);max-width:64ch}
+.note{max-width:80ch;margin:28px 0}
+.note h3{font-size:22px;color:var(--navy);margin:0 0 10px}
+.note p{margin:0 0 10px;font-size:17px}
+.note a{color:var(--navy);font-weight:700}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border:2px solid var(--ink);border-radius:8px;background:#fff;font-weight:700;cursor:pointer;text-decoration:none}
@@ -262,7 +266,19 @@ td.bar{width:34%}
     </div>
     <p class="hint no-print" id="dlmsg" role="status" style="margin-top:10px"></p>
     <div class="mx-wrap"><div class="mx" id="mx" role="img" aria-label="Skill map"></div></div>
+    <section class="note" aria-labelledby="hMx">
+      <h3 id="hMx">Skills matrix</h3>
+      <p>Your skills map ranks your skills vertically from most critical to meet your business development at the top, to least at the bottom. Your current coverage is shown horizontally from best coverage to the right to least at the left.</p>
+      <p>Consider the dotted diagonal line as an objective. You want to have the best coverage for the most critical skill (top right) and it&rsquo;s less important to have coverage in the lesser important skills (bottom left).</p>
+      <p>Anything to the left of the line shows a capacity gap which gets more critical towards the top of the grid.</p>
+      <p>Anything to the right of the line shows a capacity excess where you may be over-investing and could re-prioritise.</p>
+    </section>
     <div class="res-grid"><table id="tbl"></table></div>
+    <section class="note" aria-labelledby="hNext">
+      <h3 id="hNext">Next steps</h3>
+      <p>You can download a copy of your skills map using the button below. This will give you a copy of your matrix and details behind the audit to determine the skills (see the &lsquo;How To&rsquo; tab for full details).</p>
+      <p>If you&rsquo;d like to book some time with me to discuss your skills and what support you might need to align your coverage against your priorities, please <a href="https://workmatik.com/contact/" target="_blank" rel="noopener">get in touch</a>.</p>
+    </section>
     <div class="actions no-print"><button class="btn primary" id="dl2" type="button">Download Results (XLSX)</button></div>
     <p class="hint no-print" id="dlmsg2" role="status" style="margin-top:10px"></p>
   </section>
@@ -279,6 +295,9 @@ td.bar{width:34%}
       <li><strong>Marketing Skills Map.</strong> See your skills on one map. Skills that rank high but have low coverage are your gaps. Select <em>Download Results (XLSX)</em> to keep the result.</li>
     </ol>
     <p class="hint" style="margin-top:10px">Nothing is stored. Download your results before you close the page.</p>
+  </div>
+  <div class="card"><h2>Skills sources</h2>
+    <p>The skill listing is based on an audit on 15 October 2026. The audit reviewed commentary and rankings from LinkedIn, the World Economic Forum, McKinsey, PwC, Gartner, Forrester and Accenture. The focus was on marketing skills needed in 2026 and onward. The skills were ranked where provided and then based on frequency of mention across sources. They were divided across leadership skills, practitioner skills and skills needed by both categories. Full details of the sources are provided in the spreadsheet.</p>
   </div>
   <div class="card"><h2>Your results file</h2>
     <p>The Excel file holds your skills map as a graphic with the results table below it, an editable data sheet and matrix, and the research and references used to choose the ten skills.</p>
