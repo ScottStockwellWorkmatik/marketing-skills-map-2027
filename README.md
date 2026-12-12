@@ -2,7 +2,7 @@
 
 A stand-alone, browser-only page. Organisations rank the top 10 marketing skills for 2027, rate their team's coverage of each (0 to 10) and see the result on one map. Nothing is sent or stored. Workmatik brand.
 
-Live address (after GitHub Pages is switched on): https://scottstockwellworkmatik.github.io/marketing-skills-map-2027/
+Live address: https://skills.workmatik.com/
 
 ## Results download (XLSX)
 
