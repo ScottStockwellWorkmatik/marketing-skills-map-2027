@@ -268,7 +268,7 @@ td.bar{width:34%}
     <p class="hint no-print" id="dlmsg" role="status" style="margin-top:10px"></p>
     <div class="mx-wrap"><div class="mx" id="mx" role="img" aria-label="Skill map"></div></div>
     <section class="note" aria-labelledby="hMx">
-      <h3 id="hMx">Skills matrix</h3>
+      <h3 id="hMx">Skills map</h3>
       <p>Your skills map ranks your skills vertically from most critical to meet your business strategy at the top, to least at the bottom. Your current coverage is shown horizontally from best coverage to the right to least at the left.</p>
       <p>Consider the dotted diagonal line as an objective. You want to have the best coverage for the most critical skill (top right) and it&rsquo;s less important to have coverage in the lesser important skills (bottom left).</p>
       <p>Anything to the left of the line shows a capacity gap which gets more critical towards the top of the grid.</p>
@@ -277,7 +277,7 @@ td.bar{width:34%}
     <div class="res-grid"><table id="tbl"></table></div>
     <section class="note" aria-labelledby="hNext">
       <h3 id="hNext">Next steps</h3>
-      <p>You can download a copy of your skills map using the button below. This will give you a copy of your matrix and details behind the audit to determine the skills (see the the &lsquo;How To&rsquo; tablsquo;How to usethe &lsquo;How To&rsquo; tabrsquo; tab for full details).</p>
+      <p>You can download a copy of your skills map using the button below. This will give you a copy of your map and details behind the audit to determine the skills (see the the &lsquo;How To&rsquo; tablsquo;How to usethe &lsquo;How To&rsquo; tabrsquo; tab for full details).</p>
       <p>If you&rsquo;d like to book some time with me to discuss your skills and what support you might need to align your coverage against your priorities, please <a href="https://workmatik.com/contact/" target="_blank" rel="noopener">get in touch</a>.</p>
     </section>
     <div class="actions no-print"><button class="btn primary" id="dl2" type="button">Download Results (XLSX)</button></div>
@@ -301,7 +301,7 @@ td.bar{width:34%}
     <p>The skill listing is based on an audit on 12 December 2026. The audit reviewed commentary and rankings from LinkedIn, the World Economic Forum, McKinsey, PwC, Gartner, Forrester, Accenture, Bain and Boston Consulting Group. The focus was on marketing skills needed in 2027 and onward. The skills were ranked where provided and then based on frequency of mention across sources. They were divided across leadership skills, practitioner skills and skills needed by both categories. Full details of the sources are provided in the spreadsheet.</p>
   </div>
   <div class="card"><h2>Your results file</h2>
-    <p>The Excel file holds your skills map as a graphic with the results table below it, an editable data sheet and matrix, and the research and references used to choose the 11 skills. If you&rsquo;d like to book some time with me to discuss your skills and what support you might need to align your coverage against your priorities, please <a href="https://workmatik.com/contact/" target="_blank" rel="noopener">get in touch</a>.</p>
+    <p>The Excel file holds your skills map as a graphic with the results table below it, an editable data sheet and map, and the research and references used to choose the 11 skills. If you&rsquo;d like to book some time with me to discuss your skills and what support you might need to align your coverage against your priorities, please <a href="https://workmatik.com/contact/" target="_blank" rel="noopener">get in touch</a>.</p>
     <div class="actions"><button class="btn primary" id="dlGuide" type="button">Download Results (XLSX)</button></div>
     <p id="tkmsg" role="status"></p>
   </div>
@@ -703,8 +703,8 @@ async function buildWorkbook(){
   ws.autoFilter={from:'A1',to:'H12'};
   ws.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
 
-  /* Matrix sheet */
-  var mx=wb.addWorksheet('Matrix',{properties:{tabColor:{argb:NAVY}},views:[{showGridLines:false}]});
+  /* Map sheet */
+  var mx=wb.addWorksheet('Map',{properties:{tabColor:{argb:NAVY}},views:[{showGridLines:false}]});
   mx.columns=[{width:6},{width:7}].concat(Array.apply(null,Array(11)).map(function(){return {width:15};}));
   var FIRST=4,LAST=14,AX=15;           // matrix rows 4–14, coverage numbers on row 15
   mx.mergeCells('A1:M1');

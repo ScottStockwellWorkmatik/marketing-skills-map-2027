@@ -6,7 +6,7 @@ Live address: https://skills.workmatik.com/
 
 ## Results download (XLSX)
 
-Your Skills Map (graphic and table), Data, Matrix, then the research tabs: Skills Summary, Sources by Skill, LinkedIn Lists, Notes.
+Your Skills Map (graphic and table), Data, Map, then the research tabs: Skills Summary, Sources by Skill, LinkedIn Lists, Notes.
 
 ## Files
 
