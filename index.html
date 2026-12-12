@@ -362,6 +362,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 //# sourceMappingURL=exceljs.min.js.map
 </script>
 <script src="js/workmatik.js"></script>
+<script src="js/jszip.min.js"></script>
 <script src="js/sources.js"></script>
 <script>
 (function(){
@@ -597,7 +598,7 @@ function drawMatrix(R){
     box(x-w/2,y-h/2,w,h,Math.min(14,h/2));g.fillStyle='#F25D27';g.fill();g.strokeStyle='#0D0D0D';g.lineWidth=2;g.stroke();
     g.fillStyle='#0D0D0D';lines.forEach(function(t,i){text(t,x,y+(i-(lines.length-1)/2)*16);});
   });
-  return {data:cv.toDataURL('image/png'),width:W,height:H};
+  return {data:cv.toDataURL('image/png'),width:W,height:H,canvas:cv};
 }
 
 function addResultsSheet(wb,R){
@@ -624,7 +625,44 @@ function addResultsSheet(wb,R){
   var note=TOP+R.length+2;s.mergeCells('A'+note+':E'+note);
   var nc=s.getCell('A'+note);nc.value='Rank 1 is the most important skill. Coverage 0 means no one has the skill; 10 means every team member is fully skilled. See the Sources by Skill tab for the references behind the ten skills.';
   nc.font={name:F,size:10,italic:true};nc.alignment={wrapText:true,vertical:'top'};s.getRow(note).height=32;
+  s.mergeCells('A53:E53');
+  var sc=s.getCell('A53');
+  sc.value={richText:[
+    {text:"If you would like additional support interpreting your skill map or aligning your team's skills to meet your business strategy, ",font:{name:F,size:11}},
+    {text:'contact Scott Stockwell',font:{name:F,size:11,underline:true,color:{argb:'FF0563C1'}}},
+    {text:' at Workmatik Limited.',font:{name:F,size:11}}]};
+  sc.alignment={wrapText:true,vertical:'top'};s.getRow(53).height=36;
   s.pageSetup={orientation:'portrait',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:1};
+  window.__thumb=img.canvas;
+}
+
+/* Things the Excel library cannot write: the preview picture, the custom property "Source" and a link on part of a cell */
+async function finishFile(buf){
+  var z=await JSZip.loadAsync(buf);
+  var td=document.createElement('canvas');td.width=256;td.height=Math.round(256*window.__thumb.height/window.__thumb.width);
+  var tc=td.getContext('2d');tc.fillStyle='#fff';tc.fillRect(0,0,td.width,td.height);tc.drawImage(window.__thumb,0,0,td.width,td.height);
+  z.file('docProps/thumbnail.jpeg',td.toDataURL('image/jpeg',0.85).split(',')[1],{base64:true});
+  z.file('docProps/custom.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="Source"><vt:lpwstr>Workmatik Limited</vt:lpwstr></property></Properties>');
+  var ct=await z.file('[Content_Types].xml').async('string');
+  if(!/Extension="jpeg"/i.test(ct))ct=ct.replace('<Default ','<Default Extension="jpeg" ContentType="image/jpeg"/><Default ');
+  ct=ct.replace('</Types>','<Override PartName="/docProps/custom.xml" ContentType="application/vnd.openxmlformats-officedocument.custom-properties+xml"/></Types>');
+  z.file('[Content_Types].xml',ct);
+  var rl=await z.file('_rels/.rels').async('string');
+  rl=rl.replace('</Relationships>','<Relationship Id="rIdThumb" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail" Target="docProps/thumbnail.jpeg"/><Relationship Id="rIdCustom" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" Target="docProps/custom.xml"/></Relationships>');
+  z.file('_rels/.rels',rl);
+  /* the link on 'contact Scott Stockwell' (Excel links a whole cell, so the cell A53 carries it) */
+  var wbx=await z.file('xl/workbook.xml').async('string');
+  var m=/<sheet [^>]*name="Your Skills Map"[^>]*r:id="([^"]+)"/.exec(wbx)||/<sheet [^>]*r:id="([^"]+)"[^>]*name="Your Skills Map"/.exec(wbx);
+  var wr=await z.file('xl/_rels/workbook.xml.rels').async('string');
+  var tm=new RegExp('<Relationship [^>]*Id="'+m[1]+'"[^>]*>').exec(wr)[0].match(/Target="([^"]+)"/)[1].replace(/^\/?(xl\/)?/,'');
+  var sp='xl/'+tm,rp='xl/worksheets/_rels/'+tm.split('/').pop()+'.rels';
+  var sx=await z.file(sp).async('string');
+  sx=sx.replace(/<(printOptions|pageMargins|pageSetup|headerFooter|drawing)\b/,'<hyperlinks><hyperlink ref="A53" r:id="rIdContact" tooltip="Contact Workmatik"/></hyperlinks><$1');
+  if(!/xmlns:r=/.test(sx.slice(0,600)))sx=sx.replace('<worksheet ','<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ');
+  z.file(sp,sx);
+  var rx=await z.file(rp).async('string');
+  z.file(rp,rx.replace('</Relationships>','<Relationship Id="rIdContact" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://workmatik.com/contact/" TargetMode="External"/></Relationships>'));
+  return z.generateAsync({type:'arraybuffer',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
 /* ---------- Excel export ---------- */
@@ -643,7 +681,8 @@ async function buildWorkbook(){
      order, and a filter name not tied to a sheet (Excel recreates that name itself) */
   research.forEach(function(s){delete s.properties.outlineProperties;});
   wb.definedNames.model=wb.definedNames.model.filter(function(n){return n.name.indexOf('_xlnm.')!==0;});
-  wb.creator='Workmatik';wb.created=new Date();
+  wb.creator='Scott Stockwell';wb.lastModifiedBy='Scott Stockwell';wb.created=new Date();wb.modified=new Date();
+  wb.title='Marketing Skills Map 2027 created with the Workmatik Skills Mapper';wb.subject='Marketing Skills';wb.company='Workmatik Limited';
   wb.calcProperties={fullCalcOnLoad:true};
   addResultsSheet(wb,R);
 
@@ -715,7 +754,7 @@ async function buildWorkbook(){
   research.forEach(function(s){s.pageSetup={orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0};});
   wb.views=[{x:0,y:0,width:28800,height:15000,firstSheet:0,activeTab:0,visibility:'visible'}];
 
-  return wb.xlsx.writeBuffer();
+  return finishFile(await wb.xlsx.writeBuffer());
 }
 async function downloadResults(){
   if(!Workmatik.requireOrg())return;
