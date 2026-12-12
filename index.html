@@ -67,7 +67,7 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px}
 [tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
 .hint{font-size:15px;color:var(--muted);max-width:64ch}
 .note{max-width:80ch;margin:28px 0}
-.note h3{font-size:22px;color:var(--navy);margin:0 0 10px}
+.note h3{text-align:left;font-weight:700;font-size:24px;letter-spacing:-.02em;margin:0 0 10px}
 .note p{margin:0 0 10px;font-size:17px}
 .note a{color:var(--navy);font-weight:700}
 
@@ -175,7 +175,8 @@ td.bar{width:34%}
 .tkpanel{max-width:1120px;margin:0 auto;padding:28px 24px 72px}
 .tkpanel[hidden]{display:none}
 .tkpanel .card{border:1px solid var(--grey);border-radius:10px;padding:18px 22px;margin-bottom:16px}
-.tkpanel .card h2{font-size:22px;color:var(--navy);margin:0 0 10px}
+.tkpanel .card h2{text-align:left;font-weight:700;font-size:24px;letter-spacing:-.02em;color:inherit;margin:0 0 10px}
+#tbl th:nth-child(3),#tbl td:nth-child(3),#tbl th:nth-child(4),#tbl td:nth-child(4){text-align:center}
 .tkpanel .card p{margin:0 0 10px;font-size:17px}
 .tkpanel .card ol{margin:0;padding-left:22px}.tkpanel .card li{margin-bottom:8px}
 .tkpanel .hint{font-size:14px;color:var(--muted)}
@@ -268,7 +269,7 @@ td.bar{width:34%}
     <div class="mx-wrap"><div class="mx" id="mx" role="img" aria-label="Skill map"></div></div>
     <section class="note" aria-labelledby="hMx">
       <h3 id="hMx">Skills matrix</h3>
-      <p>Your skills map ranks your skills vertically from most critical to meet your business development at the top, to least at the bottom. Your current coverage is shown horizontally from best coverage to the right to least at the left.</p>
+      <p>Your skills map ranks your skills vertically from most critical to meet your business strategy at the top, to least at the bottom. Your current coverage is shown horizontally from best coverage to the right to least at the left.</p>
       <p>Consider the dotted diagonal line as an objective. You want to have the best coverage for the most critical skill (top right) and it&rsquo;s less important to have coverage in the lesser important skills (bottom left).</p>
       <p>Anything to the left of the line shows a capacity gap which gets more critical towards the top of the grid.</p>
       <p>Anything to the right of the line shows a capacity excess where you may be over-investing and could re-prioritise.</p>
