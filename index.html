@@ -87,7 +87,7 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px}
 .field input{width:100%;min-height:54px;padding:10px 14px;border:2px solid var(--ink);border-radius:8px;background:#fff;font-size:19px}
 
 /* rank list */
-.rank-list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:10px}
+.rank-list{list-style:none;margin:24px 0 0;padding:0;display:grid;position:relative;gap:10px}
 .rank-row{display:grid;grid-template-columns:60px 1fr auto;align-items:stretch;border:2px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}
 .rank-no{display:flex;align-items:center;justify-content:center;background:var(--orange);border-right:2px solid var(--ink);font-weight:700;font-size:26px;letter-spacing:-.02em}
 .rank-body{padding:12px 16px;min-width:0}
@@ -99,6 +99,14 @@ h2{font-size:clamp(28px,4vw,42px);margin-bottom:12px}
 .sq[disabled]{opacity:.28;cursor:not-allowed}
 .sq[disabled]:hover{background:#fff}
 .sq svg{width:20px;height:20px;stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.grip{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:2px dashed var(--ink);border-radius:8px;background:var(--mist);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin-right:auto}
+.grip:hover{background:#fff}
+.grip svg{width:20px;height:20px;fill:var(--ink);pointer-events:none}
+.rank-move{gap:8px}
+.rank-row.dragging{position:relative;z-index:5;box-shadow:0 10px 26px rgba(0,0,0,.28);border-color:var(--navy);cursor:grabbing;transition:none !important}
+.rank-row.dragging .grip{cursor:grabbing;background:var(--orange)}
+body.is-dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
+
 
 /* coverage */
 .cov-list{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
@@ -232,7 +240,7 @@ td.bar{width:34%}
   <!-- 2 rank -->
   <section class="panel" id="p2" hidden aria-labelledby="h2a">
     <h2 id="h2a" tabindex="-1">Rank the skills by priority</h2>
-    <p class="lede">Use the arrows to move each skill up or down until the order matches your priorities.<br>Rank 1 is the most important skill and rank 11 the least.</p>
+    <p class="lede">Drag each skill by its dotted handle, or use the arrows, to move it up or down until the order matches your priorities.<br>Rank 1 is the most important skill and rank 11 the least.</p>
     <ol class="rank-list" id="rankList"></ol>
     <div class="actions">
       <button class="btn" id="back2">Back</button>
@@ -291,7 +299,7 @@ td.bar{width:34%}
   <div class="card"><h2>Using the tool</h2>
     <ol>
       <li><strong>Organisation.</strong> Enter your organisation or company name.</li>
-      <li><strong>Prioritise skills.</strong> Rank the 11 skills in the order that matters most for delivering your strategy. Use the arrows to move a skill up or down.</li>
+      <li><strong>Prioritise skills.</strong> Rank the 11 skills in the order that matters most for delivering your strategy. Drag a skill by its dotted handle, or use the arrows, to move it up or down.</li>
       <li><strong>Rate skills coverage.</strong> For each skill, estimate your team&rsquo;s current capability.</li>
       <li><strong>Marketing Skills Map.</strong> See your skills on one map. Skills that rank high but have low coverage are your gaps. Select <em>Download Results (XLSX)</em> to keep the result.</li>
     </ol>
@@ -415,6 +423,7 @@ Workmatik.onChange(syncOrg);syncOrg(Workmatik.get());
 $('go1').addEventListener('click',function(){show(2);});
 
 /* ---------- step 2: rank ---------- */
+var gripSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.8"/><circle cx="15" cy="6" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18" r="1.8"/><circle cx="15" cy="18" r="1.8"/></svg>';
 var chevUp='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>';
 var chevDn='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 function renderRank(focusId,focusDir){
@@ -429,7 +438,8 @@ function renderRank(focusId,focusDir){
     var mv=el('div','rank-move');
     var up=el('button','sq');up.type='button';up.innerHTML=chevUp;up.setAttribute('aria-label','Move '+s.tag+' up');up.setAttribute('data-dir','-1');up.disabled=(i===0);
     var dn=el('button','sq');dn.type='button';dn.innerHTML=chevDn;dn.setAttribute('aria-label','Move '+s.tag+' down');dn.setAttribute('data-dir','1');dn.disabled=(i===state.order.length-1);
-    mv.appendChild(up);mv.appendChild(dn);li.appendChild(mv);
+    var gr=el('div','grip');gr.setAttribute('role','img');gr.setAttribute('aria-label','Drag to reorder '+s.tag);gr.title='Drag to reorder';gr.innerHTML=gripSvg;
+    mv.appendChild(gr);mv.appendChild(up);mv.appendChild(dn);li.appendChild(mv);
     list.appendChild(li);
   });
   if(focusId){
@@ -454,6 +464,62 @@ $('rankList').addEventListener('click',function(e){
   renderRank(id,String(dir));
   $('live').textContent=BY[id].tag+' moved to rank '+(j+1);
 });
+/* drag and drop (mouse, touch and pen) - works from the dotted handle so the page still scrolls normally */
+var drag=null;
+function dragPlace(){
+  var d=drag,li=d.li,list=$('rankList');
+  var top=d.y-d.grab-list.getBoundingClientRect().top;
+  var c=top+d.h/2,n=0;
+  d.rows.forEach(function(r,k){if(k!==d.i0&&r.offsetTop+r.offsetHeight/2<c)n++;});
+  d.idx=n;
+  var shift=d.h+d.gap;
+  d.rows.forEach(function(r,k){
+    if(k===d.i0)return;
+    var t=0;
+    if(k>d.i0&&k<=n)t=-shift;else if(k<d.i0&&k>=n)t=shift;
+    if(r._t!==t){r._t=t;r.style.transition=reduce?'none':'transform .15s ease';r.style.transform=t?'translateY('+t+'px)':'';}
+    var pos=k+(t<0?-1:t>0?1:0);
+    if(r.firstChild.textContent!==String(pos+1))r.firstChild.textContent=String(pos+1);
+  });
+  if(li.firstChild.textContent!==String(n+1))li.firstChild.textContent=String(n+1);
+  li.style.transform='translateY('+(top-li.offsetTop)+'px)';
+}
+function dragTick(){
+  if(!drag)return;
+  var y=drag.y,vh=window.innerHeight,d=0;
+  if(y<90)d=-Math.ceil((90-y)/5);else if(y>vh-90)d=Math.ceil((y-(vh-90))/5);
+  if(d){window.scrollBy(0,d);dragPlace();}
+  drag.raf=requestAnimationFrame(dragTick);
+}
+function dragEnd(commit){
+  if(!drag)return;
+  var d=drag;drag=null;cancelAnimationFrame(d.raf);
+  try{d.g.releasePointerCapture(d.pid);}catch(x){}
+  document.body.classList.remove('is-dragging');
+  if(commit){
+    var ids=d.rows.map(function(r){return +r.getAttribute('data-id');});
+    ids.splice(d.i0,1);ids.splice(d.idx,0,d.id);
+    var moved=d.idx!==d.i0;
+    state.order=ids;
+    renderRank();
+    if(moved)$('live').textContent=BY[d.id].tag+' moved to rank '+(d.idx+1);
+  }else renderRank();
+}
+$('rankList').addEventListener('pointerdown',function(e){
+  var g=e.target.closest('.grip');if(!g||drag)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  e.preventDefault();
+  var li=g.closest('li'),r=li.getBoundingClientRect();
+  var rows=Array.prototype.slice.call($('rankList').children),i0=rows.indexOf(li);
+  drag={li:li,g:g,pid:e.pointerId,grab:e.clientY-r.top,y:e.clientY,id:+li.getAttribute('data-id'),rows:rows,i0:i0,idx:i0,h:li.offsetHeight,gap:rows.length>1?rows[1].offsetTop-rows[0].offsetTop-rows[0].offsetHeight:10};
+  try{g.setPointerCapture(e.pointerId);}catch(x){}
+  li.classList.add('dragging');document.body.classList.add('is-dragging');
+  drag.raf=requestAnimationFrame(dragTick);
+});
+$('rankList').addEventListener('pointermove',function(e){if(!drag||e.pointerId!==drag.pid)return;e.preventDefault();drag.y=e.clientY;dragPlace();});
+$('rankList').addEventListener('pointerup',function(e){if(drag&&e.pointerId===drag.pid)dragEnd(true);});
+$('rankList').addEventListener('pointercancel',function(e){if(drag&&e.pointerId===drag.pid)dragEnd(false);});
+$('rankList').addEventListener('contextmenu',function(e){if(e.target.closest('.grip'))e.preventDefault();});
 $('reset2').addEventListener('click',function(){state.order=SKILLS.map(function(s){return s.id;});renderRank();$('live').textContent='Order reset to default';});
 $('back2').addEventListener('click',function(){show(1);});
 $('go2').addEventListener('click',function(){show(3);});
